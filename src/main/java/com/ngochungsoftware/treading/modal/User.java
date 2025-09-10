@@ -20,7 +20,7 @@ public class User {
     private String password;
 
     @Embedded
-    private TwoFatorAuth twoFatorAuth = new TwoFatorAuth();
+    private TwoFactorAuth twoFactorAuth = new TwoFactorAuth();
 
     private USER_ROLE role = USER_ROLE.ROLE_CUSTOMER;
 }

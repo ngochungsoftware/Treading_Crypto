@@ -14,7 +14,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import javax.crypto.SecretKey;
+
 import io.jsonwebtoken.security.Keys;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,34 +26,24 @@ public class JwtTokenValidator extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String jwt = request.getHeader(JwtConstant.JWT_HEADER);
-
-        // Bearer Token
         if (jwt != null) {
             jwt = jwt.substring(7);
 
             try {
-                SecretKey key = Keys.hmacShaKeyFor(JwtConstant.JWT_HEADER.getBytes());
-
+                SecretKey key = Keys.hmacShaKeyFor(JwtConstant.SECRET_KEY.getBytes());
                 Claims claims = Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(jwt).getBody();
-
                 String email = String.valueOf(claims.get("email"));
-
                 String authorities = String.valueOf(claims.get("authorities"));
 
-                List<GrantedAuthority> authoritiesList = AuthorityUtils.commaSeparatedStringToAuthorityList(authorities);
+                List<GrantedAuthority> authorityList = AuthorityUtils.commaSeparatedStringToAuthorityList(authorities);
+                Authentication authentication = new UsernamePasswordAuthenticationToken(email, null,authorityList);
 
-                Authentication auth = new UsernamePasswordAuthenticationToken(
-                        email,
-                        authoritiesList,
-                        authoritiesList);
-
-                SecurityContextHolder.getContext().setAuthentication(auth);
+                SecurityContextHolder.getContext().setAuthentication(authentication);
             } catch (Exception e) {
-                throw new RuntimeException("Invalid JWT token....");
+                throw new RuntimeException("Invalid JWT token");
             }
         }
         filterChain.doFilter(request, response);
-
     }
 
 
